@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shawn Chang</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0c0c10;
+      --bg2:       #13131a;
+      --border:    rgba(255,255,255,0.07);
+      --text:      #e8e6df;
+      --muted:     #7a7870;
+      --accent:    #e8a020;
+      --accent2:   #c47a10;
+      --tag-bg:    rgba(232,160,32,0.1);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Instrument Sans', sans-serif;
+      font-size: 16px;
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    /* ── noise overlay ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.4;
+    }
+
+    /* ── layout ── */
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 0 28px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── nav ── */
+    nav {
+      padding: 28px 0 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 28px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 13px;
+      color: var(--muted);
+      text-decoration: none;
+      letter-spacing: 0.04em;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--text); }
+
+    /* ── hero ── */
+    .hero {
+      padding: 100px 0 80px;
+    }
+
+    .hero-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--accent);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 28px;
+      opacity: 0;
+      animation: fadeUp 0.6s ease forwards;
+    }
+
+    .hero h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(52px, 9vw, 86px);
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      margin-bottom: 28px;
+      opacity: 0;
+      animation: fadeUp 0.6s ease 0.1s forwards;
+    }
+
+    .hero h1 em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .hero-sub {
+      font-size: 17px;
+      color: var(--muted);
+      max-width: 480px;
+      line-height: 1.7;
+      opacity: 0;
+      animation: fadeUp 0.6s ease 0.2s forwards;
+    }
+
+    .hero-cta {
+      margin-top: 44px;
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      opacity: 0;
+      animation: fadeUp 0.6s ease 0.3s forwards;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 22px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      text-decoration: none;
+      border-radius: 4px;
+      transition: all 0.2s;
+      letter-spacing: 0.03em;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #000;
+      font-weight: 500;
+    }
+    .btn-primary:hover { background: var(--accent2); transform: translateY(-1px); }
+
+    .btn-ghost {
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ── divider ── */
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 0;
+    }
+
+    /* ── section ── */
+    section { padding: 72px 0; }
+
+    .section-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--accent);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      margin-bottom: 40px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ── about ── */
+    .about-text {
+      font-size: 18px;
+      line-height: 1.8;
+      color: var(--text);
+      max-width: 640px;
+    }
+
+    .about-text p + p { margin-top: 20px; }
+
+    .about-text strong {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* ── projects ── */
+    .projects-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .project-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 28px 32px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: start;
+      transition: border-color 0.2s, transform 0.2s;
+      text-decoration: none;
+      color: inherit;
+      margin-bottom: 12px;
+    }
+    .project-card:hover {
+      border-color: var(--accent);
+      transform: translateX(4px);
+    }
+
+    .project-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      margin-bottom: 10px;
+    }
+
+    .project-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 22px;
+      margin-bottom: 8px;
+      line-height: 1.2;
+    }
+
+    .project-desc {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.65;
+      max-width: 520px;
+    }
+
+    .project-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 16px;
+    }
+
+    .tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      background: var(--tag-bg);
+      color: var(--accent);
+      padding: 3px 10px;
+      border-radius: 3px;
+      letter-spacing: 0.04em;
+    }
+
+    .project-arrow {
+      font-size: 18px;
+      color: var(--muted);
+      transition: color 0.2s, transform 0.2s;
+      margin-top: 4px;
+    }
+    .project-card:hover .project-arrow {
+      color: var(--accent);
+      transform: translate(2px, -2px);
+    }
+
+    /* ── status strip ── */
+    .status-strip {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px 28px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: -4px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 8px #4ade8088;
+      animation: pulse 2s infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .status-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .status-text strong { color: var(--text); }
+
+    /* ── contact ── */
+    .contact-row {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .contact-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 10px 18px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      transition: all 0.2s;
+      letter-spacing: 0.03em;
+    }
+    .contact-link:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* ── footer ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .footer-note {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* ── animations ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .fade-in {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+    .fade-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── responsive ── */
+    @media (max-width: 600px) {
+      .project-card { grid-template-columns: 1fr; }
+      .project-arrow { display: none; }
+      nav { flex-direction: column; gap: 16px; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- NAV -->
+  <nav>
+    <a href="#" class="nav-logo">shawn_chang.exe</a>
+    <ul class="nav-links">
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#contact">Contact</a></li>
+      <li><a href="https://github.com/shawnchang51" target="_blank">GitHub ↗</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <p class="hero-label">// builder · researcher · 高二</p>
+    <h1>Shawn<br><em>Chang</em></h1>
+    <p class="hero-sub">
+      I build things at the intersection of AI and real-world problems —
+      from emotional companions to evacuation simulations.
+      Based in Taichung, heading somewhere further.
+    </p>
+    <div class="hero-cta">
+      <a href="#projects" class="btn btn-primary">↓ See my work</a>
+      <a href="https://github.com/shawnchang51" target="_blank" class="btn btn-ghost">GitHub ↗</a>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <p class="section-label fade-in">01 / About</p>
+    <div class="about-text fade-in">
+      <p>
+        I'm a Grade 11 student in the <strong>math & science gifted program</strong>
+        at Taichung First Senior High School (台中一中), pursuing the
+        <strong>NCKU 3+1+1 pathway</strong> toward Purdue University.
+      </p>
+      <p>
+        I've been building products since before high school — games, tools, client sites.
+        Now I focus on <strong>AI systems</strong> and <strong>robotics</strong>,
+        with a long-term goal of founding a company in Silicon Valley.
+      </p>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- PROJECTS -->
+  <section id="projects">
+    <p class="section-label fade-in">02 / Projects</p>
+
+    <div class="projects-grid">
+
+      <a class="project-card fade-in" href="https://github.com/shawnchang51" target="_blank">
+        <div>
+          <p class="project-num">01</p>
+          <h3 class="project-title">Synapse</h3>
+          <p class="project-desc">
+            An AI emotional companion designed around seamless context switching.
+            Solving the "context pollution" problem — so the companion feels present,
+            not reset.
+          </p>
+          <div class="project-tags">
+            <span class="tag">AI</span>
+            <span class="tag">Product</span>
+            <span class="tag">Mobile</span>
+          </div>
+        </div>
+        <span class="project-arrow">↗</span>
+      </a>
+
+      <a class="project-card fade-in" href="https://github.com/shawnchang51" target="_blank">
+        <div>
+          <p class="project-num">02</p>
+          <h3 class="project-title">Exit-ential Crisis</h3>
+          <p class="project-desc">
+            Fire evacuation simulation combining cellular automata, hierarchical
+            pathfinding (Dijkstra + D* Lite), and Monte Carlo methods across
+            280,000 agents. Placed at 中區科展 (Central Taiwan Science Fair).
+          </p>
+          <div class="project-tags">
+            <span class="tag">Simulation</span>
+            <span class="tag">Pathfinding</span>
+            <span class="tag">ML</span>
+            <span class="tag">Python</span>
+          </div>
+        </div>
+        <span class="project-arrow">↗</span>
+      </a>
+
+      <a class="project-card fade-in" href="https://github.com/shawnchang51" target="_blank">
+        <div>
+          <p class="project-num">03</p>
+          <h3 class="project-title">Autonomous Trading System</h3>
+          <p class="project-desc">
+            Multi-layer signal stack on Alpaca with Claude Sonnet as the trading
+            brain and Haiku for real-time news monitoring. Paper trading at $3,000
+            with a 5-layer signal architecture.
+          </p>
+          <div class="project-tags">
+            <span class="tag">Quant</span>
+            <span class="tag">LLM</span>
+            <span class="tag">Alpaca API</span>
+          </div>
+        </div>
+        <span class="project-arrow">↗</span>
+      </a>
+
+      <a class="project-card fade-in" href="https://github.com/shawnchang51" target="_blank">
+        <div>
+          <p class="project-num">04</p>
+          <h3 class="project-title">Miniature Curling Robot</h3>
+          <p class="project-desc">
+            Hierarchical robot control for tabletop curling — YOLO + Transformer
+            with cross-attention between high-level strategy and low-level motor
+            control. Submitted to 旺宏科學獎.
+          </p>
+          <div class="project-tags">
+            <span class="tag">Robotics</span>
+            <span class="tag">YOLO</span>
+            <span class="tag">Transformer</span>
+            <span class="tag">Isaac Lab</span>
+          </div>
+        </div>
+        <span class="project-arrow">↗</span>
+      </a>
+
+    </div>
+
+    <!-- status -->
+    <div class="status-strip fade-in">
+      <span class="status-dot"></span>
+      <p class="status-text">Currently building: <strong>Synapse</strong> — AI emotional companion app.</p>
+    </div>
+
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <p class="section-label fade-in">03 / Contact</p>
+    <p class="about-text fade-in" style="font-size:16px; margin-bottom:28px;">
+      Open to research collaborations, interesting projects, and conversations
+      about AI, systems design, or anything you're building.
+    </p>
+    <div class="contact-row fade-in">
+      <a href="https://github.com/shawnchang51" target="_blank" class="contact-link">
+        ⌥ GitHub
+      </a>
+      <a href="mailto:your@email.com" class="contact-link">
+        ✉ Email
+      </a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <span class="footer-note">© 2026 Shawn Chang</span>
+    <span class="footer-note">Taichung → the world</span>
+  </footer>
+
+</div>
+
+<script>
+  // scroll reveal
+  const els = document.querySelectorAll('.fade-in');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 80);
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  els.forEach(el => obs.observe(el));
+</script>
+
+</body>
+</html>
